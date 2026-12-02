@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "event": "analysis.completed",
+  "job_id": "0f5e2c1a-7b3d-4c8e-9a10-2b6f4d1e8c33",
+  "type": "card_trend",
+  "subject_card_ids": ["swsh3-136"],
+  "result_url": "/api/v1/analyses/0f5e2c1a-7b3d-4c8e-9a10-2b6f4d1e8c33"
+}

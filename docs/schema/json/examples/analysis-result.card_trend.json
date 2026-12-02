@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "job_id": "0f5e2c1a-7b3d-4c8e-9a10-2b6f4d1e8c33",
+  "type": "card_trend",
+  "language": "ko",
+  "subject": { "card_ids": ["swsh3-136"], "source": "tcgplayer", "variant": "normal" },
+  "window": { "label": "30d", "from": "2026-11-02T09:00:00Z", "to": "2026-12-02T08:00:00Z" },
+  "summary": "Furret(swsh3-136) 일반판은 최근 30일간 16% 하락했으며 7일 이동평균이 30일 이동평균 아래에 있어 약세 흐름이 이어지고 있습니다. 다만 절대 가격이 낮아 변동폭의 실질 의미는 제한적입니다.",
+  "sentiment": "bearish",
+  "confidence": 0.6,
+  "metrics": [
+    { "name": "change_pct", "card_id": "swsh3-136", "value": -16.0, "unit": "pct", "evidence": "c2" },
+    { "name": "sma_7", "card_id": "swsh3-136", "value": 0.2, "unit": "USD", "evidence": "c2" },
+    { "name": "sma_30", "card_id": "swsh3-136", "value": 0.22, "unit": "USD", "evidence": "c2" },
+    { "name": "spread_pct", "card_id": "swsh3-136", "value": 92.0, "unit": "pct", "evidence": "c2" }
+  ],
+  "signals": [
+    { "kind": "trend", "card_id": "swsh3-136", "direction": "down", "strength": "moderate",
+      "rationale": "30일 변동률 -16%, 일평균 기울기 -0.48%로 완만한 하락 추세.", "evidence": ["c2"] },
+    { "kind": "spread", "card_id": "swsh3-136", "direction": "n/a", "strength": "strong",
+      "rationale": "high-low 스프레드가 시장가 대비 92%로 매우 넓어 대표가 신뢰도가 낮음.", "evidence": ["c2"] }
+  ],
+  "sections": [
+    { "title": "가격 흐름", "body": "11월 초 0.25달러에서 현재 0.21달러로 내려왔고, 최저 0.18달러까지 하락한 뒤 일부 회복했습니다." }
+  ],
+  "risks": ["저가 카드로 소수 거래에 의해 가격이 크게 흔들릴 수 있음"],
+  "evidence": [
+    { "call_id": "c1", "tool": "get_card", "arguments": { "card_id": "swsh3-136" }, "as_of": "2026-12-02T08:00:00Z" },
+    { "call_id": "c2", "tool": "get_price_stats",
+      "arguments": { "card_id": "swsh3-136", "source": "tcgplayer", "variant": "normal", "window": "30d" },
+      "as_of": "2026-12-02T08:00:00Z",
+      "result_sha256": "3b8f0c6c1f8e4f7a9d2e5b1c0a6f4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f" }
+  ],
+  "disclaimer": "이 분석은 과거 시세 데이터에 기반한 참고 정보이며 투자 권유가 아닙니다.",
+  "model": {
+    "name": "qwen3:14b", "runtime": "ollama", "prompt_version": "card_trend/v1",
+    "harness_version": "0.1.0", "steps": 3, "repair_attempts": 0, "duration_ms": 41230,
+    "tokens": { "input": 5120, "output": 830 }
+  },
+  "generated_at": "2026-12-02T09:01:45Z"
+}

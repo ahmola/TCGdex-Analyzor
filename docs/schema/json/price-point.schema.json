@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tcgdex-analyzor/schemas/price-point.schema.json",
+  "title": "PricePoint",
+  "description": "A normalized price observation for one card, source and variant at one upstream update time.",
+  "type": "object",
+  "required": ["card_id", "source", "variant", "currency", "price", "source_updated_at"],
+  "properties": {
+    "card_id": { "$ref": "#/$defs/card_id" },
+    "source": { "enum": ["cardmarket", "tcgplayer"] },
+    "variant": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "examples": ["normal", "holo", "holofoil", "reverse-holofoil"] },
+    "currency": { "enum": ["EUR", "USD"] },
+    "price": { "$ref": "#/$defs/money", "description": "Representative price. cardmarket=trend, tcgplayer=market." },
+    "low": { "$ref": "#/$defs/money" },
+    "mid": { "$ref": "#/$defs/money" },
+    "high": { "$ref": "#/$defs/money" },
+    "market": { "$ref": "#/$defs/money" },
+    "direct_low": { "$ref": "#/$defs/money" },
+    "avg": { "$ref": "#/$defs/money" },
+    "trend": { "$ref": "#/$defs/money" },
+    "avg_1d": { "$ref": "#/$defs/money" },
+    "avg_7d": { "$ref": "#/$defs/money" },
+    "avg_30d": { "$ref": "#/$defs/money" },
+    "source_updated_at": { "type": "string", "format": "date-time" },
+    "collected_at": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "source": { "const": "cardmarket" } } },
+      "then": {
+        "properties": { "currency": { "const": "EUR" }, "mid": false, "high": false, "market": false, "direct_low": false }
+      }
+    },
+    {
+      "if": { "properties": { "source": { "const": "tcgplayer" } } },
+      "then": {
+        "properties": { "currency": { "const": "USD" }, "avg": false, "trend": false, "avg_1d": false, "avg_7d": false, "avg_30d": false }
+      }
+    }
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "card_id": { "type": "string", "pattern": "^[A-Za-z0-9.\\-]+-[A-Za-z0-9.]+$", "examples": ["swsh3-136"] },
+    "money": { "type": ["number", "null"], "minimum": 0, "multipleOf": 0.01 }
+  }
+}
