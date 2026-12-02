@@ -65,7 +65,7 @@ LLM이 호출할 수 있는 tool은 전부 조회용이다. 분석 결과는 **�
 
 ## 4. 코드베이스 구조
 
-각 서비스는 3-layer architecture(presentation → service → repository)를 따른다. 디렉터리 구조, 모듈별 책임, 의존 규칙은 [design/](design/)에 정리했다.
+각 서비스는 3-layer architecture(presentation → service → data access)를 따른다. 디렉터리 구조, 모듈별 책임, 의존 규칙은 [design/](design/)에 정리했다.
 
 ## 5. 보안 경계
 
