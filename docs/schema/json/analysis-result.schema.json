@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tcgdex-analyzor/schemas/analysis-result.schema.json",
+  "title": "AnalysisResult",
+  "description": "Output of the LLM harness, submitted to POST /internal/v1/analysis-jobs/{id}/result and served by GET /api/v1/analyses/{id}. Fields marked [harness] are filled by harness code, never by the model.",
+  "type": "object",
+  "required": [
+    "schema_version", "job_id", "type", "language", "subject", "window",
+    "summary", "sentiment", "confidence", "metrics", "signals", "evidence",
+    "disclaimer", "model", "generated_at"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$", "description": "[harness]" },
+    "job_id": { "type": "string", "format": "uuid", "description": "[harness]" },
+    "type": { "enum": ["card_trend", "card_compare", "set_overview", "market_movers"] },
+    "language": { "enum": ["ko", "en", "ja"] },
+
+    "subject": {
+      "type": "object",
+      "properties": {
+        "card_ids": { "type": "array", "items": { "type": "string" }, "maxItems": 20 },
+        "set_id": { "type": "string" },
+        "source": { "enum": ["cardmarket", "tcgplayer"] },
+        "variant": { "type": "string" }
+      },
+      "anyOf": [{ "required": ["card_ids"] }, { "required": ["set_id"] }],
+      "additionalProperties": false
+    },
+
+    "window": {
+      "type": "object",
+      "required": ["label", "from", "to"],
+      "properties": {
+        "label": { "enum": ["7d", "30d", "90d", "180d", "365d"] },
+        "from": { "type": "string", "format": "date-time" },
+        "to": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+
+    "summary": {
+      "type": "string", "minLength": 20, "maxLength": 600,
+      "description": "2-4 sentence headline for list views and notifications."
+    },
+    "sentiment": { "enum": ["bullish", "bearish", "neutral", "mixed"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+
+    "metrics": {
+      "type": "array",
+      "description": "Numbers the narrative relies on. Each must be copied from a tool result (checked by the harness).",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["name", "value", "evidence"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Field name in the cited tool result, e.g. change_pct, volatility_pct, last.",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "card_id": { "type": "string" },
+          "value": { "type": "number" },
+          "unit": { "enum": ["EUR", "USD", "pct", "count", "pct_per_day"] },
+          "evidence": { "$ref": "#/$defs/call_id" }
+        },
+        "additionalProperties": false
+      }
+    },
+
+    "signals": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["kind", "direction", "strength", "rationale", "evidence"],
+        "properties": {
+          "kind": { "enum": ["trend", "momentum", "volatility", "spread", "cross_source_gap", "anomaly", "liquidity", "data_quality"] },
+          "card_id": { "type": "string" },
+          "direction": { "enum": ["up", "down", "flat", "n/a"] },
+          "strength": { "enum": ["weak", "moderate", "strong"] },
+          "rationale": { "type": "string", "minLength": 1, "maxLength": 400 },
+          "evidence": { "type": "array", "items": { "$ref": "#/$defs/call_id" }, "minItems": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+
+    "sections": {
+      "type": "array",
+      "description": "Longer narrative for the detail view.",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["title", "body"],
+        "properties": {
+          "title": { "type": "string", "maxLength": 80 },
+          "body": { "type": "string", "maxLength": 2000, "description": "Plain text or CommonMark without HTML." }
+        },
+        "additionalProperties": false
+      }
+    },
+
+    "risks": {
+      "type": "array",
+      "maxItems": 5,
+      "items": { "type": "string", "maxLength": 300 }
+    },
+
+    "evidence": {
+      "type": "array",
+      "description": "[harness] Ledger of MCP tool calls made for this job.",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["call_id", "tool", "arguments", "as_of"],
+        "properties": {
+          "call_id": { "$ref": "#/$defs/call_id" },
+          "tool": { "type": "string" },
+          "arguments": { "type": "object" },
+          "as_of": { "type": "string", "format": "date-time" },
+          "result_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    },
+
+    "disclaimer": { "type": "string", "minLength": 1 },
+
+    "model": {
+      "type": "object",
+      "description": "[harness]",
+      "required": ["name", "runtime", "prompt_version", "harness_version"],
+      "properties": {
+        "name": { "type": "string", "examples": ["qwen3:14b"] },
+        "runtime": { "type": "string", "examples": ["ollama"] },
+        "prompt_version": { "type": "string", "examples": ["card_trend/v1"] },
+        "harness_version": { "type": "string" },
+        "steps": { "type": "integer", "minimum": 0 },
+        "repair_attempts": { "type": "integer", "minimum": 0 },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "tokens": {
+          "type": "object",
+          "properties": { "input": { "type": "integer" }, "output": { "type": "integer" } },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "generated_at": { "type": "string", "format": "date-time", "description": "[harness]" }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "call_id": { "type": "string", "pattern": "^c[0-9]+$" }
+  }
+}

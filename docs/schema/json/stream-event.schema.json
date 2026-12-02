@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tcgdex-analyzor/schemas/stream-event.schema.json",
+  "title": "StreamEvent",
+  "description": "The JSON `data` field of an SSE event from GET /api/v1/stream. The SSE `event` field selects the variant.",
+  "oneOf": [
+    {
+      "title": "price.updated",
+      "type": "object",
+      "required": ["schema_version", "event", "card_id", "points"],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "event": { "const": "price.updated" },
+        "card_id": { "type": "string" },
+        "points": { "type": "array", "minItems": 1, "items": { "$ref": "price-point.schema.json" } }
+      },
+      "additionalProperties": false
+    },
+    {
+      "title": "analysis.status",
+      "type": "object",
+      "required": ["schema_version", "event", "job_id", "status"],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "event": { "const": "analysis.status" },
+        "job_id": { "type": "string", "format": "uuid" },
+        "status": { "enum": ["queued", "running", "failed", "cancelled"] },
+        "error_code": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "title": "analysis.completed",
+      "type": "object",
+      "required": ["schema_version", "event", "job_id", "type", "result_url"],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "event": { "const": "analysis.completed" },
+        "job_id": { "type": "string", "format": "uuid" },
+        "type": { "enum": ["card_trend", "card_compare", "set_overview", "market_movers"] },
+        "subject_card_ids": { "type": "array", "items": { "type": "string" } },
+        "result_url": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

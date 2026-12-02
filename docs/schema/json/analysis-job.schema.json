@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tcgdex-analyzor/schemas/analysis-job.schema.json",
+  "title": "AnalysisJob",
+  "description": "An analysis job as returned by POST /internal/v1/analysis-jobs:claim. The public request body (POST /api/v1/analyses) is the {type, params} subset.",
+  "type": "object",
+  "required": ["schema_version", "job_id", "type", "params", "attempt", "lease_expires_at"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^1\\.\\d+\\.\\d+$" },
+    "job_id": { "type": "string", "format": "uuid" },
+    "type": { "enum": ["card_trend", "card_compare", "set_overview", "market_movers"] },
+    "params": { "type": "object" },
+    "attempt": { "type": "integer", "minimum": 1 },
+    "max_attempts": { "type": "integer", "minimum": 1 },
+    "lease_expires_at": { "type": "string", "format": "date-time" },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "card_trend" } } },
+      "then": { "properties": { "params": { "$ref": "#/$defs/card_trend_params" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "card_compare" } } },
+      "then": { "properties": { "params": { "$ref": "#/$defs/card_compare_params" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "set_overview" } } },
+      "then": { "properties": { "params": { "$ref": "#/$defs/set_overview_params" } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "market_movers" } } },
+      "then": { "properties": { "params": { "$ref": "#/$defs/market_movers_params" } } }
+    }
+  ],
+  "$defs": {
+    "window": { "enum": ["7d", "30d", "90d", "180d", "365d"] },
+    "source": { "enum": ["cardmarket", "tcgplayer"] },
+    "language": { "enum": ["ko", "en", "ja"], "default": "ko", "description": "Language of narrative fields in the result." },
+    "card_id": { "type": "string", "pattern": "^[A-Za-z0-9.\\-]+-[A-Za-z0-9.]+$" },
+    "card_trend_params": {
+      "type": "object",
+      "required": ["card_id", "window"],
+      "properties": {
+        "card_id": { "$ref": "#/$defs/card_id" },
+        "window": { "$ref": "#/$defs/window" },
+        "source": { "$ref": "#/$defs/source" },
+        "variant": { "type": "string" },
+        "language": { "$ref": "#/$defs/language" }
+      },
+      "additionalProperties": false
+    },
+    "card_compare_params": {
+      "type": "object",
+      "required": ["card_ids", "window"],
+      "properties": {
+        "card_ids": { "type": "array", "items": { "$ref": "#/$defs/card_id" }, "minItems": 2, "maxItems": 5, "uniqueItems": true },
+        "window": { "$ref": "#/$defs/window" },
+        "source": { "$ref": "#/$defs/source" },
+        "language": { "$ref": "#/$defs/language" }
+      },
+      "additionalProperties": false
+    },
+    "set_overview_params": {
+      "type": "object",
+      "required": ["set_id", "window"],
+      "properties": {
+        "set_id": { "type": "string", "minLength": 1 },
+        "window": { "$ref": "#/$defs/window" },
+        "language": { "$ref": "#/$defs/language" }
+      },
+      "additionalProperties": false
+    },
+    "market_movers_params": {
+      "type": "object",
+      "required": ["window"],
+      "properties": {
+        "window": { "enum": ["7d", "30d"] },
+        "set_id": { "type": "string" },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 10 },
+        "language": { "$ref": "#/$defs/language" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
