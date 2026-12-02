@@ -63,18 +63,9 @@ LLM이 호출할 수 있는 tool은 전부 조회용이다. 분석 결과는 **�
 5. 백엔드가 `analysis_result` 저장, job=`succeeded`, SSE `analysis.completed` 발행
 6. 클라이언트는 `GET /api/v1/analyses/{id}` 또는 `GET /api/v1/cards/{id}/analyses` 로 조회
 
-## 4. 내부 모듈 경계 (`tcg-service`)
+## 4. 코드베이스 구조
 
-처음에는 한 프로세스로 띄우되, 아래 경계를 패키지 단위로 지켜 나중에 분리 가능하게 한다.
-
-| 모듈 | 의존 |
-| --- | --- |
-| `collector` | TCGdex client, `repository` |
-| `repository` | PostgreSQL (유일한 SQL 위치) |
-| `stats` | `repository` — D3의 통계 계산 |
-| `api` | `repository`, `stats`, `events` |
-| `mcp` | `repository`, `stats` (쓰기 메서드 접근 금지) |
-| `events` | SSE 브로드캐스트 (단일 인스턴스는 in-process, 다중 인스턴스 시 PostgreSQL `LISTEN/NOTIFY`) |
+각 서비스는 3-layer architecture(presentation → service → repository)를 따른다. 디렉터리 구조, 모듈별 책임, 의존 규칙은 [design/](design/)에 정리했다.
 
 ## 5. 보안 경계
 
