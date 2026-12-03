@@ -9,6 +9,7 @@ TCGdex-Analyzor의 아키텍처, 프로토콜, 데이터 스키마 문서입니�
 | [protocol/rest-api.md](protocol/rest-api.md) | 백엔드 공개/내부 REST API, SSE 실시간 스트림, 에러 형식 |
 | [protocol/mcp.md](protocol/mcp.md) | 백엔드 MCP 서버: 전송 방식, Tool/Resource 정의 |
 | [protocol/harness.md](protocol/harness.md) | LLM 하네스: 작업 lease 프로토콜, 실행 루프, 가드레일 |
+| [design/](design/) | 코드베이스 설계: 3계층 구조, 의존 규칙, 서비스별 디렉터리 구조와 주요 흐름 |
 | [schema/database.md](schema/database.md) | PostgreSQL 테이블 DDL, 인덱스, 롤업 뷰 |
 | [schema/json/](schema/json/) | 서비스 간에 오가는 payload의 JSON Schema (계약 테스트용) |
 
